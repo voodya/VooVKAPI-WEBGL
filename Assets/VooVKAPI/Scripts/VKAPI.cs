@@ -13,6 +13,9 @@ namespace Voo.VKAPI
 
         [DllImport("__Internal")]
         private static extern void VKLogin(string unityObjectName, string unityMethodName);
+        
+        [DllImport("__Internal")]
+        private static extern void VKLogout(string unityObjectName, string unityMethodName);
 
         [DllImport("__Internal")]
         private static extern void VKCustomMethod(string unityObjectName, string unityMethodName, string vkMethodName, string vkParams);
@@ -77,6 +80,21 @@ namespace Voo.VKAPI
         VKGetUserFriends(_handler.gameObject.name, "Handle", userId, count);
 #else
             callback?.Invoke("User friends data");
+#endif
+        }
+
+        public static void Logout(Action<string> callback)
+        {
+            if (!_initedHandler) Initiate();
+            if (!_initedApi)
+                throw new Exception("Not inited vk api");
+
+#if !UNITY_EDITOR
+        _handler.OnHandle = null;
+        _handler.OnHandle += callback;
+        VKLogout(_handler.gameObject.name, "Handle");
+#else
+            callback?.Invoke("Logout");
 #endif
         }
 

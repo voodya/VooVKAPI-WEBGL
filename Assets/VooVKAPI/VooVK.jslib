@@ -65,10 +65,14 @@ var VooVK =
 
 		function callback(response) {
 			if (response.session) {
-				SendMessage(Utf8_unityObject, Utf8_unityMethod, JSON.stringify(response.session));
+
+				//if(response.settings)
+				//{
+					SendMessage(Utf8_unityObject, Utf8_unityMethod, JSON.stringify(response.session));
+				//}
 			}
 			else {
-				SendMessage(Utf8_unityObject, Utf8_unityMethod, "error");
+				SendMessage(Utf8_unityObject, Utf8_unityMethod, "Error");
 			}
 		}
 	},
@@ -92,7 +96,26 @@ var VooVK =
 		{
 			SendMessage(Utf8_unityObject, Utf8_unityMethod, JSON.stringify(data));
 		}
-	}
+	},
+
+	VKLogout: function (unityObjectName, unityMethodName)
+	{
+		Utf8_unityObject = UTF8ToString(unityObjectName);
+		Utf8_unityMethod = UTF8ToString(unityMethodName);
+		VK.Auth.logout(callback);		
+
+		function callback(response) {
+
+			if (response.session) {
+				if (response.settings) {
+					SendMessage(Utf8_unityObject, Utf8_unityMethod, "Logout");
+				}
+			}
+			else {
+				SendMessage(Utf8_unityObject, Utf8_unityMethod, "Error");
+			}
+		}
+	},	
 
 }
 

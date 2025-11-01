@@ -8,6 +8,8 @@ namespace Voo.VKAPI
         [SerializeField] private Button _btnPhoto;
         [SerializeField] private Button _btnFriends;
         [SerializeField] private Button _btnLogin;
+        [SerializeField] private Button _btnLogout;
+        [SerializeField] private TestVKView _view;
 
         private string UserId;
 
@@ -17,6 +19,7 @@ namespace Voo.VKAPI
             _btnLogin.onClick.AddListener(() => VKAPI.Login(OnLogin));
             _btnPhoto.onClick.AddListener(() => VKAPI.GetUserPhoto(UserId, HandlePhotoData));
             _btnFriends.onClick.AddListener(() => VKAPI.GetFriendsData(UserId, 10, HandleFriendsData));
+            _btnLogout.onClick.AddListener(() => VKAPI.Logout(OnLogout));
         }
 
         private void HandleFriendsData(string rawData)
@@ -27,11 +30,33 @@ namespace Voo.VKAPI
         private void HandlePhotoData(string rawData)
         {
             UserPhotoData data = VKAPI.ParseUserPhoto(rawData);
+            _view.SetPhoto(data);
         }
         private void OnLogin(string rawData)
         {
-            UserData data = VKAPI.ParseUser(rawData);
-            UserId = data.User.Id.ToString();
+            if(rawData != "Error")
+            {
+                UserData data = VKAPI.ParseUser(rawData);
+                UserId = data.User.Id.ToString();
+                _view.Configure(data);
+            }
+            else
+            {
+                Debug.LogError("Wrong login");
+            }
+            
+        }
+
+        private void OnLogout(string result)
+        {
+            if (result != "Error")
+            {
+                _view.Clear();
+            }
+            else
+            {
+                Debug.LogError("Wrong logout");
+            }
         }
     }
 }
